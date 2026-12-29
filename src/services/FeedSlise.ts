@@ -8,7 +8,7 @@ export type FeedData = {
   orders: TOrder[];
   total: number;
   totalToday: number;
-  loading: boolean;
+  isLoading: boolean;
   error: string | null;
 };
 
@@ -16,7 +16,7 @@ export const initialState: FeedData = {
   orders: [],
   total: 0,
   totalToday: 0,
-  loading: false,
+  isLoading: false,
   error: null,
 };
 
@@ -28,18 +28,18 @@ const feedSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder.addCase(getFeeds.fulfilled, (state, action) => {
-      state.loading = false;
+      state.isLoading = false;
       state.error = null;
       state.orders = action.payload.orders;
       state.total = action.payload.total;
       state.totalToday = action.payload.totalToday;
     });
     builder.addCase(getFeeds.rejected, (state, action) => {
-      state.loading = false;
+      state.isLoading = false;
       state.error = action.error.message!;
     });
     builder.addCase(getFeeds.pending, (state) => {
-      state.loading = true;
+      state.isLoading = true;
       state.error = null;
     });
   },

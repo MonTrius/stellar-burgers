@@ -5,11 +5,14 @@ import { getUserData } from '../../services/UserSlise';
 import { Preloader } from '../ui/preloader';
 
 type ProtectedRouteProps = {
-  children: React.ReactElement;
+  children: React.JSX.Element;
   onlyAuthorized?: boolean;
 };
 
-export const ProtectedRoute = ({ children, onlyAuthorized }: ProtectedRouteProps) => {
+export const ProtectedRoute = ({
+  children,
+  onlyAuthorized,
+}: ProtectedRouteProps): React.JSX.Element => {
   const location = useLocation();
 
   const { isAuthChecked, isAuthenticated } = useSelector(getUserData);

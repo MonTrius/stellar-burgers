@@ -1,35 +1,59 @@
 import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import type { TConstructorIngredient, TConstructorState, TOrder } from '@utils-types';
+import {
+  getConstructorState,
+  getOrderRequest,
+  getOrderModalData,
+  resetModal,
+  setRequest,
+  getOrderBurger,
+} from '../../services/BurgerConstructorSlise';
+import { useDispatch, useSelector } from '../../services/store';
+import { getUserData } from '../../services/UserSlise';
+
+import type { TConstructorIngredient } from '@utils-types';
 
 export const BurgerConstructor = (): React.JSX.Element | null => {
-  /** TODO: Взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems: TConstructorState = {
-    bun: null,
-    ingredients: [],
-  };
-  const orderRequest = false;
-  const orderModalData: TOrder | null = null;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const constructorItems = useSelector(getConstructorState);
+  const orderModalData = useSelector(getOrderModalData);
+  const orderRequest = useSelector(getOrderRequest);
+  const isAuthenticated = useSelector(getUserData).isAuthenticated;
 
   const onOrderClick = (): void => {
-    if (!constructorItems.bun || orderRequest) return;
-    // TODO: Оформить заказ
+    if (!constructorItems.bun) return;
+    if (!isAuthenticated) {
+      void navigate('/login');
+      return;
+    }
+    dispatch(setRequest(true));
+    void dispatch(getOrderBurger(orderIngredients));
   };
 
   const closeOrderModal = (): void => {
-    // TODO: Закрыть модальное окно и сбросить заказ
+    dispatch(setRequest(false));
+    dispatch(resetModal());
   };
 
-  const price = useMemo(
-    () =>
-      (constructorItems.bun ? constructorItems.bun.price * 2 : 0) +
-      constructorItems.ingredients.reduce(
-        (s: number, v: TConstructorIngredient) => s + v.price,
-        0
-      ),
-    [constructorItems]
-  );
+  const price = useMemo(() => {
+    const { ingredients, bun } = constructorItems;
+    const bunPrice = bun ? bun.price * 2 : 0;
+    const ingredientsPrice = ingredients.reduce(
+      (sum: number, item: TConstructorIngredient) => sum + item.price,
+      0
+    );
+    return bunPrice + ingredientsPrice;
+  }, [constructorItems]);
+
+  const orderIngredients = useMemo(() => {
+    const { ingredients, bun } = constructorItems;
+    const ingredientIds = ingredients.map((i: TConstructorIngredient) => i._id);
+    return bun ? [bun._id, ...ingredientIds, bun._id] : [];
+  }, [constructorItems]);
 
   return (
     <BurgerConstructorUI

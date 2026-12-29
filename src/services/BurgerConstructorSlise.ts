@@ -36,7 +36,7 @@ const reorderIngredient = (
   ingredients: TConstructorIngredient[],
   fromIndex: number,
   toIndex: number
-) => {
+): void => {
   const [movedIngredient] = ingredients.splice(fromIndex, 1);
   ingredients.splice(toIndex, 0, movedIngredient);
 };
@@ -52,7 +52,7 @@ const constructorSlice = createSlice({
     resetModal: (state) => {
       state.orderModalData = null;
     },
-    setRequest: (state, action) => {
+    setRequest: (state, action: PayloadAction<boolean>) => {
       state.orderRequest = action.payload;
     },
     shiftIngridientDown: (state, action: PayloadAction<string>) => {
@@ -125,8 +125,9 @@ export const getConstructorState = createSelector(
     bun: state.constructorItems.bun,
   })
 );
-export const getOrderRequest = (state: RootState) => state.constructorItems.orderRequest;
-export const getOrderModalData = (state: RootState) =>
+export const getOrderRequest = (state: RootState): boolean =>
+  state.constructorItems.orderRequest;
+export const getOrderModalData = (state: RootState): TOrder | null =>
   state.constructorItems.orderModalData;
 
 export const {

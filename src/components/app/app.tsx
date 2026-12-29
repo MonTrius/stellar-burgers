@@ -18,11 +18,13 @@ import { useDispatch } from '../../services/store';
 import { getUser } from '../../services/UserSlise';
 import { ProtectedRoute } from '../protected-route/protected-route';
 
+import type React from 'react';
+
 import '../../index.css';
 
 import styles from './app.module.css';
 
-const App = () => {
+const App = (): React.JSX.Element => {
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -42,14 +44,15 @@ export default App;
 /* Маршруты показываются только когда ингредиенты загружены: без них не
    отрисовать ни конструктор, ни состав заказа. */
 
-const AppContent = () => {
+const AppContent = (): React.JSX.Element => {
   return <RouteComponent />;
 };
 
-const RouteComponent = () => {
+const RouteComponent = (): React.JSX.Element => {
   const navigate = useNavigate();
   const location = useLocation();
-  const background = location.state?.background;
+  const state = location.state as { background?: Location } | null;
+  const background = state?.background;
 
   return (
     <>
@@ -121,7 +124,12 @@ const RouteComponent = () => {
           <Route
             path="/feed/:number"
             element={
-              <Modal title="Детали заказа" onClose={() => navigate('/feed')}>
+              <Modal
+                title="Детали заказа"
+                onClose={() => {
+                  void navigate('/feed');
+                }}
+              >
                 <OrderInfo />
               </Modal>
             }
@@ -129,7 +137,12 @@ const RouteComponent = () => {
           <Route
             path="/ingredients/:id"
             element={
-              <Modal title="Детали ингредиента" onClose={() => navigate('/')}>
+              <Modal
+                title="Детали ингредиента"
+                onClose={() => {
+                  void navigate('/');
+                }}
+              >
                 <IngredientDetails />
               </Modal>
             }
@@ -137,7 +150,12 @@ const RouteComponent = () => {
           <Route
             path="/profile/orders/:number"
             element={
-              <Modal title="Детали заказа" onClose={() => navigate('/profile/orders')}>
+              <Modal
+                title="Детали заказа"
+                onClose={() => {
+                  void navigate('/profile/orders');
+                }}
+              >
                 <OrderInfo />
               </Modal>
             }
